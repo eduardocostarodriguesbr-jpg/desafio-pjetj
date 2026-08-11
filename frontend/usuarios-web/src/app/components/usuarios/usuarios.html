@@ -1,0 +1,83 @@
+<section class="container">
+
+  <h1>Consulta de Usuários</h1>
+
+  <div class="filtros">
+
+    <label for="origem">
+      Tipo de usuário
+    </label>
+
+    <select
+      id="origem"
+      [(ngModel)]="origemSelecionada">
+
+      <option
+        *ngFor="let origem of origens"
+        [value]="origem.codigo">
+
+        {{ origem.codigo }} - {{ origem.descricao }}
+
+      </option>
+
+    </select>
+
+    <button
+      type="button"
+      (click)="buscar()"
+      [disabled]="carregando">
+
+      {{ carregando ? 'Buscando...' : 'Buscar' }}
+
+    </button>
+
+  </div>
+
+  <p *ngIf="mensagemErro" class="erro">
+    {{ mensagemErro }}
+  </p>
+
+  <table *ngIf="usuarios.length > 0">
+
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Matrícula</th>
+        <th>Data de nascimento</th>
+        <th>E-mail</th>
+        <th>Origem</th>
+        <th>Tipo</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let usuario of usuarios">
+
+        <td>{{ usuario.id }}</td>
+        <td>{{ usuario.nome }}</td>
+        <td>{{ usuario.matricula || '-' }}</td>
+        <td>{{ usuario.dataNascimento || '-' }}</td>
+        <td>{{ usuario.email }}</td>
+        <td>{{ usuario.origem }}</td>
+        <td>{{ usuario.tipoUsuario }}</td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+
+  <p
+    *ngIf="
+      !carregando &&
+      !mensagemErro &&
+      usuarios.length === 0
+    ">
+
+    Nenhum usuário carregado.
+
+  </p>
+
+</section>

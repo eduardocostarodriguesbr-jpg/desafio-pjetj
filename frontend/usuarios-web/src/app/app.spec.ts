@@ -14,10 +14,15 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('deve renderizar o título da consulta de usuários', async () => {
     const fixture = TestBed.createComponent(App);
+
     await fixture.whenStable();
+
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, usuarios-web');
+
+    expect(
+      compiled.querySelector('h1')?.textContent
+    ).toContain('Consulta de Usuários');
   });
 });
