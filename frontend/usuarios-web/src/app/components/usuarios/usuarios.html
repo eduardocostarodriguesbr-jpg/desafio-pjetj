@@ -1,83 +1,121 @@
 <section class="container">
 
-  <h1>Consulta de Usuários</h1>
+  <div class="card">
 
-  <div class="filtros">
+    <header class="cabecalho">
+      <h1>Consulta de Usuários</h1>
+      <p>
+        Consulte os usuários cadastrados de acordo com a origem.
+      </p>
+    </header>
 
-    <label for="origem">
-      Tipo de usuário
-    </label>
+    <div class="filtros">
 
-    <select
-      id="origem"
-      [(ngModel)]="origemSelecionada">
+      <div class="campo">
+        <label for="origem">
+          Tipo de usuário
+        </label>
 
-      <option
-        *ngFor="let origem of origens"
-        [value]="origem.codigo">
+        <select
+          id="origem"
+          [(ngModel)]="origemSelecionada"
+          [disabled]="carregandoTipos"
+        >
+          <option value="" disabled>
+            {{ carregandoTipos ? 'Carregando...' : 'Selecione...' }}
+          </option>
 
-        {{ origem.codigo }} - {{ origem.descricao }}
+          @for (tipo of tiposUsuario; track tipo.origem) {
+            <option [value]="tipo.origem">
+              {{ tipo.descricao }}
+            </option>
+          }
+        </select>
+      </div>
 
-      </option>
+      <button
+        type="button"
+        (click)="buscar()"
+        [disabled]="
+          !origemSelecionada ||
+          carregando ||
+          carregandoTipos
+        "
+      >
+        {{ carregando ? 'Buscando...' : 'Buscar' }}
+      </button>
 
-    </select>
+    </div>
 
-    <button
-      type="button"
-      (click)="buscar()"
-      [disabled]="carregando">
+    <hr>
 
-      {{ carregando ? 'Buscando...' : 'Buscar' }}
+    @if (mensagemErro) {
+      <div class="mensagem erro">
+        {{ mensagemErro }}
+      </div>
+    }
 
-    </button>
-
-  </div>
-
-  <p *ngIf="mensagemErro" class="erro">
-    {{ mensagemErro }}
-  </p>
-
-  <table *ngIf="usuarios.length > 0">
-
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nome</th>
-        <th>Matrícula</th>
-        <th>Data de nascimento</th>
-        <th>E-mail</th>
-        <th>Origem</th>
-        <th>Tipo</th>
-      </tr>
-    </thead>
-
-    <tbody>
-
-      <tr *ngFor="let usuario of usuarios">
-
-        <td>{{ usuario.id }}</td>
-        <td>{{ usuario.nome }}</td>
-        <td>{{ usuario.matricula || '-' }}</td>
-        <td>{{ usuario.dataNascimento || '-' }}</td>
-        <td>{{ usuario.email }}</td>
-        <td>{{ usuario.origem }}</td>
-        <td>{{ usuario.tipoUsuario }}</td>
-
-      </tr>
-
-    </tbody>
-
-  </table>
-
-  <p
-    *ngIf="
+    @if (
+      buscaRealizada &&
       !carregando &&
       !mensagemErro &&
       usuarios.length === 0
-    ">
+    ) {
+      <div class="mensagem vazio">
+        Nenhum usuário encontrado.
+      </div>
+    }
 
-    Nenhum usuário carregado.
+    @if (usuarios.length > 0) {
 
-  </p>
+      <div class="tabela-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Matrícula</th>
+              <th>Data de nascimento</th>
+              <th>E-mail</th>
+              <th>Origem</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (usuario of usuarios; track usuario.id) {
+              <tr>
+                <td>{{ usuario.id }}</td>
+
+                <td>{{ usuario.nome }}</td>
+
+                <td>
+                  {{ usuario.matricula || '-' }}
+                </td>
+
+                <td>
+                  {{ usuario.dataNascimento || '-' }}
+                </td>
+
+                <td>{{ usuario.email }}</td>
+
+                <td>{{ usuario.origem }}</td>
+
+                <td>{{ usuario.tipoUsuario }}</td>
+              </tr>
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </div>
 
 </section>

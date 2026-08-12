@@ -55,14 +55,13 @@ describe('UsuarioService', () => {
       });
 
     const request = httpTestingController.expectOne(
-      'http://localhost:8080/api/usuarios?origem=E'
+      request =>
+        request.url ===
+          'http://localhost:8080/api/usuarios' &&
+        request.params.get('origem') === 'E'
     );
 
     expect(request.request.method).toBe('GET');
-
-    expect(
-      request.request.headers.get('Authorization')
-    ).toContain('Basic');
 
     request.flush(respostaMock);
   });

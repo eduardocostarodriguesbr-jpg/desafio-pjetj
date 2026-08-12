@@ -1,24 +1,30 @@
 package br.com.desafio.pjerj.usuarios.config;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import java.util.List;
-
-import org.springframework.context.annotation.Bean;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
+
+    @Value("${app.security.user}")
+    private String apiUser;
+
+    @Value("${app.security.password}")
+    private String apiPassword;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -30,8 +36,8 @@ public class SecurityConfig {
             PasswordEncoder passwordEncoder) {
 
         UserDetails user = User
-                .withUsername("admin")
-                .password(passwordEncoder.encode("admin123"))
+                .withUsername(apiUser)
+                .password(passwordEncoder.encode(apiPassword))
                 .roles("USER")
                 .build();
 

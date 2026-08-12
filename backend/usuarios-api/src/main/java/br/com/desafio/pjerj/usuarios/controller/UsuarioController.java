@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.desafio.pjerj.usuarios.dto.UsuarioRequest;
 import br.com.desafio.pjerj.usuarios.dto.UsuarioResponse;
 import br.com.desafio.pjerj.usuarios.service.UsuarioService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/usuarios")
+@Tag(
+    name = "Usuários",
+    description = "Operações para cadastro e consulta de usuários"
+)
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
