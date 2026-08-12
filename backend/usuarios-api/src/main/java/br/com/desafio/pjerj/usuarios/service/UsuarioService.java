@@ -1,20 +1,18 @@
 package br.com.desafio.pjerj.usuarios.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import br.com.desafio.pjerj.usuarios.dto.UsuarioRequest;
 import br.com.desafio.pjerj.usuarios.dto.UsuarioResponse;
 import br.com.desafio.pjerj.usuarios.entity.TipoUsuario;
 import br.com.desafio.pjerj.usuarios.entity.Usuario;
+import br.com.desafio.pjerj.usuarios.exception.OrigemUsuarioInvalidaException;
+import br.com.desafio.pjerj.usuarios.exception.UsuarioNaoEncontradoException;
 import br.com.desafio.pjerj.usuarios.repository.TipoUsuarioRepository;
 import br.com.desafio.pjerj.usuarios.repository.UsuarioRepository;
-import br.com.desafio.pjerj.usuarios.exception.UsuarioNaoEncontradoException;
-
-import java.util.List;
-
-import br.com.desafio.pjerj.usuarios.repository.projection.UsuarioOrigemProjection;
-import org.springframework.transaction.annotation.Transactional;
-import br.com.desafio.pjerj.usuarios.exception.OrigemUsuarioInvalidaException;
 
 @Service
 public class UsuarioService {
@@ -35,7 +33,8 @@ public class UsuarioService {
         TipoUsuario tipoUsuario = tipoUsuarioRepository
                 .findByOrigem(request.getOrigem())
                 .orElseThrow(() ->
-                        new OrigemUsuarioInvalidaException(request.getOrigem()));
+                        new OrigemUsuarioInvalidaException(
+                                request.getOrigem()));
 
         Usuario usuario = new Usuario();
 
@@ -45,7 +44,8 @@ public class UsuarioService {
         usuario.setEmail(request.getEmail());
         usuario.setTipoUsuario(tipoUsuario);
 
-        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+        Usuario usuarioSalvo =
+                usuarioRepository.save(usuario);
 
         return toResponse(usuarioSalvo);
     }
@@ -55,30 +55,21 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository
                 .findById(id)
                 .orElseThrow(() ->
-                    new UsuarioNaoEncontradoException(id));
+                        new UsuarioNaoEncontradoException(id));
 
         return toResponse(usuario);
     }
 
     @Transactional
-    public List<UsuarioResponse> buscarPorOrigem(String origem) {
+    public List<UsuarioResponse> buscarPorOrigem(
+            String origem) {
 
-        List<UsuarioOrigemProjection> usuarios =
-                usuarioRepository.buscarUsuariosPorOrigem(origem);
-
-        return usuarios.stream()
-                .map(usuario -> new UsuarioResponse(
-                        usuario.getId(),
-                        usuario.getNome(),
-                        usuario.getMatricula(),
-                        usuario.getDataNascimento(),
-                        usuario.getEmail(),
-                        usuario.getOrigem(),
-                        usuario.getTipoUsuario()))
-                .toList();
+        return usuarioRepository
+                .buscarUsuariosPorOrigem(origem);
     }
 
-    private UsuarioResponse toResponse(Usuario usuario) {
+    private UsuarioResponse toResponse(
+            Usuario usuario) {
 
         return new UsuarioResponse(
                 usuario.getId(),

@@ -1,5 +1,3 @@
-USE desafio_pjetj;
-
 INSERT INTO usuario (
     nome,
     matricula,
@@ -10,11 +8,12 @@ INSERT INTO usuario (
 SELECT
     'Ana Souza',
     '100001',
-    '1985-04-12',
+    DATE '1985-04-12',
     'ana.souza@exemplo.com',
     id
 FROM tipo_usuario
 WHERE origem = 'M';
+
 
 INSERT INTO usuario (
     nome,
@@ -26,11 +25,12 @@ INSERT INTO usuario (
 SELECT
     'Carlos Lima',
     '200001',
-    '1990-08-23',
+    DATE '1990-08-23',
     'carlos.lima@exemplo.com',
     id
 FROM tipo_usuario
 WHERE origem = 'F';
+
 
 INSERT INTO usuario (
     nome,
@@ -42,11 +42,12 @@ INSERT INTO usuario (
 SELECT
     'Mariana Costa',
     NULL,
-    '1995-11-05',
+    DATE '1995-11-05',
     'mariana.costa@exemplo.com',
     id
 FROM tipo_usuario
 WHERE origem = 'E';
+
 
 INSERT INTO usuario (
     nome,
@@ -58,8 +59,10 @@ INSERT INTO usuario (
 SELECT
     'Pedro Alves',
     NULL,
-    '1988-02-17',
+    DATE '1988-02-17',
     'pedro.alves@exemplo.com',
     id
 FROM tipo_usuario
 WHERE origem = 'E';
+
+COMMIT;
