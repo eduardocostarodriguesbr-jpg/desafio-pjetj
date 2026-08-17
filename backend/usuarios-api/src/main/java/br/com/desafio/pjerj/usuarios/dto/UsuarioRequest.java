@@ -6,11 +6,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 @Schema(
         name = "UsuarioRequest",
-        description = "Dados necessários para cadastro de um usuário"
+        description = "Dados necessários para cadastro ou atualização de um usuário"
 )
 public class UsuarioRequest {
 
@@ -18,31 +19,51 @@ public class UsuarioRequest {
             description = "Nome completo do usuário",
             example = "João Silva"
     )
-    @NotBlank
-    @Size(max = 150)
+    @NotBlank(
+            message = "Informe o nome do usuário."
+    )
+    @Size(
+            max = 150,
+            message = "O nome deve possuir no máximo 150 caracteres."
+    )
     private String nome;
 
     @Schema(
             description = "Matrícula do usuário. Pode ser nula para alguns tipos",
             example = "123456"
     )
-    @Size(max = 30)
+    @Size(
+            max = 30,
+            message = "A matrícula deve possuir no máximo 30 caracteres."
+    )
     private String matricula;
 
     @Schema(
             description = "Data de nascimento do usuário",
             example = "1990-05-20"
     )
-    @NotNull
+    @NotNull(
+            message = "Informe a data de nascimento."
+    )
+    @Past(
+            message = "A data de nascimento deve ser anterior à data atual."
+    )
     private LocalDate dataNascimento;
 
     @Schema(
             description = "E-mail do usuário",
             example = "joao.silva@exemplo.com"
     )
-    @NotBlank
-    @Email
-    @Size(max = 150)
+    @NotBlank(
+            message = "Informe o e-mail do usuário."
+    )
+    @Email(
+            message = "Informe um endereço de e-mail válido."
+    )
+    @Size(
+            max = 150,
+            message = "O e-mail deve possuir no máximo 150 caracteres."
+    )
     private String email;
 
     @Schema(
@@ -60,8 +81,14 @@ public class UsuarioRequest {
                     """,
             example = "F"
     )
-    @NotBlank
-    @Size(min = 1, max = 1)
+    @NotBlank(
+            message = "Informe o tipo de usuário."
+    )
+    @Size(
+            min = 1,
+            max = 1,
+            message = "O código do tipo de usuário deve possuir 1 caractere."
+    )
     private String origem;
 
     public String getNome() {

@@ -1,57 +1,23 @@
 package br.com.desafio.pjerj.usuarios.dto;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
-@Schema(
-        name = "UsuarioResponse",
-        description = "Dados retornados pela API para um usuário"
-)
 public class UsuarioResponse {
 
-    @Schema(
-            description = "Identificador único do usuário",
-            example = "3"
-    )
     private Long id;
-
-    @Schema(
-            description = "Nome completo do usuário",
-            example = "Mariana Costa"
-    )
     private String nome;
-
-    @Schema(
-            description = "Matrícula do usuário. Pode ser nula para alguns tipos",
-            example = "123456",
-            nullable = true
-    )
     private String matricula;
-
-    @Schema(
-            description = "Data de nascimento do usuário",
-            example = "1995-11-05"
-    )
     private LocalDate dataNascimento;
-
-    @Schema(
-            description = "E-mail do usuário",
-            example = "mariana.costa@exemplo.com"
-    )
     private String email;
-
-    @Schema(
-            description = "Código da origem do usuário",
-            example = "E"
-    )
     private String origem;
-
-    @Schema(
-            description = "Descrição do tipo de usuário",
-            example = "Externo"
-    )
     private String tipoUsuario;
+    private Boolean ativo;
+    private LocalDateTime criadoEm;
+    private LocalDateTime atualizadoEm;
+
+    public UsuarioResponse() {
+    }
 
     public UsuarioResponse(
             Long id,
@@ -60,7 +26,10 @@ public class UsuarioResponse {
             LocalDate dataNascimento,
             String email,
             String origem,
-            String tipoUsuario) {
+            String tipoUsuario,
+            Boolean ativo,
+            LocalDateTime criadoEm,
+            LocalDateTime atualizadoEm) {
 
         this.id = id;
         this.nome = nome;
@@ -69,6 +38,9 @@ public class UsuarioResponse {
         this.email = email;
         this.origem = origem;
         this.tipoUsuario = tipoUsuario;
+        this.ativo = ativo;
+        this.criadoEm = criadoEm;
+        this.atualizadoEm = atualizadoEm;
     }
 
     public Long getId() {
@@ -97,5 +69,17 @@ public class UsuarioResponse {
 
     public String getTipoUsuario() {
         return tipoUsuario;
+    }
+
+    public Boolean getAtivo() {
+        return ativo;
+    }
+
+    public LocalDateTime getCriadoEm() {
+        return criadoEm;
+    }
+
+    public LocalDateTime getAtualizadoEm() {
+        return atualizadoEm;
     }
 }

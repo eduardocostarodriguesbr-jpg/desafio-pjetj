@@ -1,0 +1,27 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:latest
+    container_name: desafio-pjetj-oracle
+
+    ports:
+      - "1522:1521"
+
+    environment:
+      ORACLE_PASSWORD: oracle
+      APP_USER: desafio
+      APP_USER_PASSWORD: desafio123
+
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+
+      # Bootstrap executado automaticamente na primeira
+      # inicialização do banco.
+      - ./database/00-docker-init.sql:/container-entrypoint-initdb.d/00-docker-init.sql:ro
+
+      # Scripts compartilhados entre Docker e Oracle local.
+      - ./database:/opt/desafio/database:ro
+
+    restart: unless-stopped
+
+volumes:
+  oracle-data:

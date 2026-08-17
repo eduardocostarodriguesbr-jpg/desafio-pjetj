@@ -57,7 +57,10 @@ public class UsuarioRepositoryImpl
                         converterParaLocalDate(row[3]),
                         converterParaString(row[4]),
                         converterParaString(row[5]),
-                        converterParaString(row[6])))
+                        converterParaString(row[6]),
+                        converterParaBoolean(row[7]),
+                        converterParaLocalDateTime(row[8]),
+                        converterParaLocalDateTime(row[9])))
                 .toList();
     }
 
@@ -68,6 +71,26 @@ public class UsuarioRepositoryImpl
         }
 
         return valor.toString();
+    }
+
+    private Boolean converterParaBoolean(Object valor) {
+
+        if (valor == null) {
+            return null;
+        }
+
+        if (valor instanceof Boolean booleano) {
+            return booleano;
+        }
+
+        if (valor instanceof Number numero) {
+            return numero.intValue() == 1;
+        }
+
+        String texto = valor.toString();
+
+        return "1".equals(texto)
+                || Boolean.parseBoolean(texto);
     }
 
     private LocalDate converterParaLocalDate(Object valor) {
@@ -96,6 +119,32 @@ public class UsuarioRepositoryImpl
 
         throw new IllegalArgumentException(
                 "Tipo de data não suportado: "
+                        + valor.getClass().getName());
+    }
+
+    private LocalDateTime converterParaLocalDateTime(
+            Object valor) {
+
+        if (valor == null) {
+            return null;
+        }
+
+        if (valor instanceof LocalDateTime localDateTime) {
+            return localDateTime;
+        }
+
+        if (valor instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime();
+        }
+
+        if (valor instanceof Date sqlDate) {
+            return sqlDate
+                    .toLocalDate()
+                    .atStartOfDay();
+        }
+
+        throw new IllegalArgumentException(
+                "Tipo de data/hora não suportado: "
                         + valor.getClass().getName());
     }
 }

@@ -3,66 +3,89 @@ INSERT INTO usuario (
     matricula,
     data_nascimento,
     email,
-    tipo_usuario_id
+    tipo_usuario_id,
+    ativo
 )
 SELECT
-    'Ana Souza',
+    'João Eduardo',
     '100001',
-    DATE '1985-04-12',
-    'ana.souza@exemplo.com',
-    id
+    DATE '1982-05-20',
+    'joao.eduardo@exemplo.com',
+    id,
+    1
 FROM tipo_usuario
 WHERE origem = 'M';
 
-
 INSERT INTO usuario (
     nome,
     matricula,
     data_nascimento,
     email,
-    tipo_usuario_id
+    tipo_usuario_id,
+    ativo
 )
 SELECT
-    'Carlos Lima',
-    '200001',
-    DATE '1990-08-23',
-    'carlos.lima@exemplo.com',
-    id
+    'Maria Fernanda',
+    '100002',
+    DATE '1988-11-10',
+    'maria.fernanda@exemplo.com',
+    id,
+    1
 FROM tipo_usuario
 WHERE origem = 'F';
 
+INSERT INTO usuario (
+    nome,
+    matricula,
+    data_nascimento,
+    email,
+    tipo_usuario_id,
+    ativo
+)
+SELECT
+    'Carlos Alberto',
+    '100003',
+    DATE '1975-03-15',
+    'carlos.alberto@exemplo.com',
+    id,
+    1
+FROM tipo_usuario
+WHERE origem = 'T';
 
 INSERT INTO usuario (
     nome,
     matricula,
     data_nascimento,
     email,
-    tipo_usuario_id
+    tipo_usuario_id,
+    ativo
 )
 SELECT
-    'Mariana Costa',
+    'Ana Paula',
     NULL,
-    DATE '1995-11-05',
-    'mariana.costa@exemplo.com',
-    id
+    DATE '1965-08-22',
+    'ana.paula@exemplo.com',
+    id,
+    0
 FROM tipo_usuario
-WHERE origem = 'E';
-
+WHERE origem = 'A';
 
 INSERT INTO usuario (
     nome,
     matricula,
     data_nascimento,
     email,
-    tipo_usuario_id
+    tipo_usuario_id,
+    ativo
 )
 SELECT
-    'Pedro Alves',
+    'Roberto Lima',
     NULL,
-    DATE '1988-02-17',
-    'pedro.alves@exemplo.com',
-    id
+    DATE '1958-12-02',
+    'roberto.lima@exemplo.com',
+    id,
+    1
 FROM tipo_usuario
-WHERE origem = 'E';
+WHERE origem = 'P';
 
 COMMIT;

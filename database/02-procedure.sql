@@ -1,5 +1,5 @@
 CREATE OR REPLACE PROCEDURE buscar_usuarios_por_origem (
-    p_origem IN CHAR,
+    p_origem    IN VARCHAR2,
     p_resultado OUT SYS_REFCURSOR
 )
 AS
@@ -8,18 +8,21 @@ BEGIN
     OPEN p_resultado FOR
 
         SELECT
-            u.id AS id,
-            u.nome AS nome,
-            u.matricula AS matricula,
-            u.data_nascimento AS dataNascimento,
-            u.email AS email,
-            tu.origem AS origem,
-            tu.descricao AS tipoUsuario
+            u.id,
+            u.nome,
+            u.matricula,
+            u.data_nascimento,
+            u.email,
+            t.origem,
+            t.descricao,
+            u.ativo,
+            u.criado_em,
+            u.atualizado_em
         FROM usuario u
-        INNER JOIN tipo_usuario tu
-            ON tu.id = u.tipo_usuario_id
-        WHERE tu.origem = p_origem
+        INNER JOIN tipo_usuario t
+            ON t.id = u.tipo_usuario_id
+        WHERE t.origem = p_origem
         ORDER BY u.nome;
 
-END;
+END buscar_usuarios_por_origem;
 /

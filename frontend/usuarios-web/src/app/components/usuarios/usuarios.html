@@ -3,56 +3,367 @@
   <div class="card">
 
     <header class="cabecalho">
-      <h1>Consulta de Usuários</h1>
-      <p>
-        Consulte os usuários cadastrados de acordo com a origem.
-      </p>
+
+      <div>
+        <h1>Manutenção de Usuários</h1>
+
+        <p>
+          Consulte e gerencie os usuários cadastrados.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="abrirCadastro()"
+        [disabled]="salvando"
+      >
+        + Novo usuário
+      </button>
+
     </header>
 
     <div class="filtros">
 
       <div class="campo">
+
+        <label for="nome">
+          Nome
+        </label>
+
+        <input
+          id="nome"
+          type="text"
+          [(ngModel)]="filtro.nome"
+          placeholder="Digite o nome"
+          (keyup.enter)="buscar()"
+        >
+
+      </div>
+
+      <div class="campo">
+
+        <label for="matricula">
+          Matrícula
+        </label>
+
+        <input
+          id="matricula"
+          type="text"
+          [(ngModel)]="filtro.matricula"
+          placeholder="Digite a matrícula"
+          (keyup.enter)="buscar()"
+        >
+
+      </div>
+
+      <div class="campo">
+
+        <label for="email">
+          E-mail
+        </label>
+
+        <input
+          id="email"
+          type="text"
+          [(ngModel)]="filtro.email"
+          placeholder="Digite o e-mail"
+          (keyup.enter)="buscar()"
+        >
+
+      </div>
+
+      <div class="campo">
+
         <label for="origem">
           Tipo de usuário
         </label>
 
         <select
           id="origem"
-          [(ngModel)]="origemSelecionada"
+          [(ngModel)]="filtro.origem"
           [disabled]="carregandoTipos"
         >
-          <option value="" disabled>
-            {{ carregandoTipos ? 'Carregando...' : 'Selecione...' }}
+
+          <option value="">
+            Todos
           </option>
 
           @for (tipo of tiposUsuario; track tipo.origem) {
+
             <option [value]="tipo.origem">
               {{ tipo.descricao }}
             </option>
+
           }
+
         </select>
+
       </div>
 
-      <button
-        type="button"
-        (click)="buscar()"
-        [disabled]="
-          !origemSelecionada ||
-          carregando ||
-          carregandoTipos
-        "
-      >
-        {{ carregando ? 'Buscando...' : 'Buscar' }}
-      </button>
+      <div class="campo">
+
+        <label for="ativo">
+          Status
+        </label>
+
+        <select
+          id="ativo"
+          [(ngModel)]="filtro.ativo"
+        >
+
+          <option [ngValue]="null">
+            Todos
+          </option>
+
+          <option [ngValue]="true">
+            Ativos
+          </option>
+
+          <option [ngValue]="false">
+            Inativos
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="acoes-filtro">
+
+        <button
+          type="button"
+          (click)="buscar()"
+          [disabled]="carregando"
+        >
+          {{ carregando ? 'Buscando...' : 'Buscar' }}
+        </button>
+
+        <button
+          type="button"
+          (click)="limparFiltros()"
+          [disabled]="carregando"
+        >
+          Limpar
+        </button>
+
+      </div>
 
     </div>
 
     <hr>
 
+    @if (mensagemSucesso) {
+
+      <div class="mensagem sucesso">
+        {{ mensagemSucesso }}
+      </div>
+
+    }
+
     @if (mensagemErro) {
+
       <div class="mensagem erro">
         {{ mensagemErro }}
       </div>
+
+    }
+
+    @if (modoCadastro) {
+
+      <section class="edicao">
+
+        <header class="edicao-cabecalho">
+
+          <div>
+            <h2>
+              Novo usuário
+            </h2>
+
+            <p>
+              Preencha os dados para cadastrar um novo usuário.
+            </p>
+          </div>
+
+        </header>
+
+        <div class="formulario-edicao">
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosCadastro.nome"
+          >
+
+            <label for="cadastroNome">
+              Nome
+            </label>
+
+            <input
+              id="cadastroNome"
+              type="text"
+              [(ngModel)]="formularioCadastro.nome"
+              (input)="limparErroCadastro('nome')"
+            >
+
+            @if (errosCadastro.nome) {
+
+              <small class="erro-campo">
+                {{ errosCadastro.nome }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosCadastro.matricula"
+          >
+
+            <label for="cadastroMatricula">
+              Matrícula
+            </label>
+
+            <input
+              id="cadastroMatricula"
+              type="text"
+              [(ngModel)]="formularioCadastro.matricula"
+              (input)="limparErroCadastro('matricula')"
+            >
+
+            @if (errosCadastro.matricula) {
+
+              <small class="erro-campo">
+                {{ errosCadastro.matricula }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosCadastro.dataNascimento"
+          >
+
+            <label for="cadastroDataNascimento">
+              Data de nascimento
+            </label>
+
+            <input
+              id="cadastroDataNascimento"
+              type="date"
+              [(ngModel)]="formularioCadastro.dataNascimento"
+              (change)="limparErroCadastro('dataNascimento')"
+            >
+
+            @if (errosCadastro.dataNascimento) {
+
+              <small class="erro-campo">
+                {{ errosCadastro.dataNascimento }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosCadastro.email"
+          >
+
+            <label for="cadastroEmail">
+              E-mail
+            </label>
+
+            <input
+              id="cadastroEmail"
+              type="email"
+              [(ngModel)]="formularioCadastro.email"
+              (input)="limparErroCadastro('email')"
+            >
+
+            @if (errosCadastro.email) {
+
+              <small class="erro-campo">
+                {{ errosCadastro.email }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosCadastro.origem"
+          >
+
+            <label for="cadastroOrigem">
+              Tipo de usuário
+            </label>
+
+            <select
+              id="cadastroOrigem"
+              [(ngModel)]="formularioCadastro.origem"
+              (change)="limparErroCadastro('origem')"
+            >
+
+              <option value="" disabled>
+                Selecione...
+              </option>
+
+              @for (tipo of tiposUsuario; track tipo.origem) {
+
+                <option [value]="tipo.origem">
+                  {{ tipo.descricao }}
+                </option>
+
+              }
+
+            </select>
+
+            @if (errosCadastro.origem) {
+
+              <small class="erro-campo">
+                {{ errosCadastro.origem }}
+              </small>
+
+            }
+
+          </div>
+
+        </div>
+
+        <div class="acoes-edicao">
+
+          <button
+            type="button"
+            (click)="salvarCadastro()"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando...' : 'Cadastrar usuário' }}
+          </button>
+
+          <button
+            type="button"
+            (click)="cancelarCadastro()"
+            [disabled]="salvando"
+          >
+            Cancelar
+          </button>
+
+        </div>
+
+      </section>
+
+      <hr>
+
+    }
+
+    @if (carregando) {
+
+      <div class="mensagem">
+        Carregando usuários...
+      </div>
+
     }
 
     @if (
@@ -61,18 +372,106 @@
       !mensagemErro &&
       usuarios.length === 0
     ) {
+
       <div class="mensagem vazio">
         Nenhum usuário encontrado.
       </div>
+
     }
 
-    @if (usuarios.length > 0) {
+    @if (
+      !carregando &&
+      !mensagemErro &&
+      usuarios.length > 0
+    ) {
+
+      <div class="resultado-resumo">
+
+        <span>
+          {{ totalElementos }}
+          {{ totalElementos === 1 ? 'usuário encontrado' : 'usuários encontrados' }}
+        </span>
+
+        <div class="tamanho-pagina">
+
+          <label for="ordenacao">
+            Ordenar por
+          </label>
+
+          <select
+            id="ordenacao"
+            [(ngModel)]="ordenacao"
+            (change)="alterarOrdenacao()"
+          >
+
+            <option value="atualizadoEm,desc">
+              Atualizados recentemente
+            </option>
+
+            <option value="criadoEm,desc">
+              Criados recentemente
+            </option>
+
+            <option value="nome,asc">
+              Nome A-Z
+            </option>
+
+            <option value="nome,desc">
+              Nome Z-A
+            </option>
+
+            <option value="id,asc">
+              ID crescente
+            </option>
+
+            <option value="id,desc">
+              ID decrescente
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="tamanho-pagina">
+
+          <label for="tamanhoPagina">
+            Por página
+          </label>
+
+          <select
+            id="tamanhoPagina"
+            [(ngModel)]="tamanhoPagina"
+            (change)="alterarTamanhoPagina()"
+          >
+
+            <option [ngValue]="5">
+              5
+            </option>
+
+            <option [ngValue]="10">
+              10
+            </option>
+
+            <option [ngValue]="20">
+              20
+            </option>
+
+            <option [ngValue]="50">
+              50
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
 
       <div class="tabela-container">
 
         <table>
 
           <thead>
+
             <tr>
               <th>ID</th>
               <th>Nome</th>
@@ -81,31 +480,84 @@
               <th>E-mail</th>
               <th>Origem</th>
               <th>Tipo</th>
+              <th>Status</th>
+              <th>Criado em</th>
+              <th>Atualizado em</th>
+              <th>Ações</th>
             </tr>
+
           </thead>
 
           <tbody>
 
             @for (usuario of usuarios; track usuario.id) {
-              <tr>
-                <td>{{ usuario.id }}</td>
 
-                <td>{{ usuario.nome }}</td>
+              <tr>
+
+                <td>
+                  {{ usuario.id }}
+                </td>
+
+                <td>
+                  {{ usuario.nome }}
+                </td>
 
                 <td>
                   {{ usuario.matricula || '-' }}
                 </td>
 
                 <td>
-                  {{ usuario.dataNascimento || '-' }}
+                  {{ usuario.dataNascimento | date:'dd/MM/yyyy' }}
                 </td>
 
-                <td>{{ usuario.email }}</td>
+                <td>
+                  {{ usuario.email }}
+                </td>
 
-                <td>{{ usuario.origem }}</td>
+                <td>
+                  {{ usuario.origem }}
+                </td>
 
-                <td>{{ usuario.tipoUsuario }}</td>
+                <td>
+                  {{ usuario.tipoUsuario }}
+                </td>
+
+                <td>
+                  {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+                </td>
+
+                <td>
+                  {{ usuario.criadoEm | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+
+                <td>
+                  {{ usuario.atualizadoEm | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+
+                <td>
+
+                  <div class="acoes-linha">
+
+                    <button
+                      type="button"
+                      (click)="editarUsuario(usuario)"
+                    >
+                      Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="solicitarAlteracaoStatus(usuario)"
+                    >
+                      {{ usuario.ativo ? 'Inativar' : 'Ativar' }}
+                    </button>
+
+                  </div>
+
+                </td>
+
               </tr>
+
             }
 
           </tbody>
@@ -114,8 +566,299 @@
 
       </div>
 
+      <div class="paginacao">
+
+        <button
+          type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaAtual === 0 || carregando"
+        >
+          Anterior
+        </button>
+
+        <span class="pagina-info">
+
+          Página
+          {{ paginaAtual + 1 }}
+          de
+          {{ totalPaginas }}
+
+        </span>
+
+        <button
+          type="button"
+          (click)="proximaPagina()"
+          [disabled]="
+            paginaAtual >= totalPaginas - 1 ||
+            carregando
+          "
+        >
+          Próxima
+        </button>
+
+      </div>
+
+    }
+
+    @if (usuarioSelecionado) {
+
+      <hr>
+
+      <section class="edicao">
+
+        <header class="edicao-cabecalho">
+
+          <div>
+            <h2>
+              Editar usuário
+            </h2>
+
+            <p>
+              ID {{ usuarioSelecionado.id }}
+            </p>
+          </div>
+
+        </header>
+
+        <div class="formulario-edicao">
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosEdicao.nome"
+          >
+
+            <label for="edicaoNome">
+              Nome
+            </label>
+
+            <input
+              id="edicaoNome"
+              type="text"
+              [(ngModel)]="formularioEdicao.nome"
+              (input)="limparErroEdicao('nome')"
+            >
+
+            @if (errosEdicao.nome) {
+
+              <small class="erro-campo">
+                {{ errosEdicao.nome }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosEdicao.matricula"
+          >
+
+            <label for="edicaoMatricula">
+              Matrícula
+            </label>
+
+            <input
+              id="edicaoMatricula"
+              type="text"
+              [(ngModel)]="formularioEdicao.matricula"
+              (input)="limparErroEdicao('matricula')"
+            >
+
+            @if (errosEdicao.matricula) {
+
+              <small class="erro-campo">
+                {{ errosEdicao.matricula }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosEdicao.dataNascimento"
+          >
+
+            <label for="edicaoDataNascimento">
+              Data de nascimento
+            </label>
+
+            <input
+              id="edicaoDataNascimento"
+              type="date"
+              [(ngModel)]="formularioEdicao.dataNascimento"
+              (change)="limparErroEdicao('dataNascimento')"
+            >
+
+            @if (errosEdicao.dataNascimento) {
+
+              <small class="erro-campo">
+                {{ errosEdicao.dataNascimento }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosEdicao.email"
+          >
+
+            <label for="edicaoEmail">
+              E-mail
+            </label>
+
+            <input
+              id="edicaoEmail"
+              type="email"
+              [(ngModel)]="formularioEdicao.email"
+              (input)="limparErroEdicao('email')"
+            >
+
+            @if (errosEdicao.email) {
+
+              <small class="erro-campo">
+                {{ errosEdicao.email }}
+              </small>
+
+            }
+
+          </div>
+
+          <div
+            class="campo"
+            [class.campo-invalido]="errosEdicao.origem"
+          >
+
+            <label for="edicaoOrigem">
+              Tipo de usuário
+            </label>
+
+            <select
+              id="edicaoOrigem"
+              [(ngModel)]="formularioEdicao.origem"
+              (change)="limparErroEdicao('origem')"
+            >
+
+              @for (tipo of tiposUsuario; track tipo.origem) {
+
+                <option [value]="tipo.origem">
+                  {{ tipo.descricao }}
+                </option>
+
+              }
+
+            </select>
+
+            @if (errosEdicao.origem) {
+
+              <small class="erro-campo">
+                {{ errosEdicao.origem }}
+              </small>
+
+            }
+
+          </div>
+
+        </div>
+
+        <div class="acoes-edicao">
+
+          <button
+            type="button"
+            (click)="salvarEdicao()"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando...' : 'Salvar alterações' }}
+          </button>
+
+          <button
+            type="button"
+            (click)="cancelarEdicao()"
+            [disabled]="salvando"
+          >
+            Cancelar
+          </button>
+
+        </div>
+
+      </section>
+
     }
 
   </div>
 
 </section>
+
+@if (usuarioAguardandoStatus) {
+
+  <div class="modal-overlay">
+
+    <div
+      class="modal-confirmacao"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloConfirmacaoStatus"
+    >
+
+      <h2 id="tituloConfirmacaoStatus">
+        Confirmar alteração
+      </h2>
+
+      <p>
+        Deseja realmente
+        <strong>
+          {{ usuarioAguardandoStatus.ativo ? 'inativar' : 'ativar' }}
+        </strong>
+        o usuário
+        <strong>
+          {{ usuarioAguardandoStatus.nome }}
+        </strong>?
+      </p>
+
+      <div class="modal-detalhe">
+
+        <span>
+          ID {{ usuarioAguardandoStatus.id }}
+        </span>
+
+        <span>
+          {{ usuarioAguardandoStatus.email }}
+        </span>
+
+      </div>
+
+      <div class="acoes-modal">
+
+        <button
+          type="button"
+          (click)="confirmarAlteracaoStatus()"
+          [disabled]="alterandoStatus"
+        >
+          {{
+            alterandoStatus
+              ? 'Processando...'
+              : (
+                  usuarioAguardandoStatus.ativo
+                    ? 'Confirmar inativação'
+                    : 'Confirmar ativação'
+                )
+          }}
+        </button>
+
+        <button
+          type="button"
+          (click)="cancelarAlteracaoStatus()"
+          [disabled]="alterandoStatus"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

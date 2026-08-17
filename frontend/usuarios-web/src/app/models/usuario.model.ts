@@ -6,4 +6,7 @@ export interface Usuario {
   email: string;
   origem: string;
   tipoUsuario: string;
+  ativo: boolean;
+  criadoEm: string;
+  atualizadoEm: string;
 }
