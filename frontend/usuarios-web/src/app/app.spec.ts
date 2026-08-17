@@ -14,7 +14,7 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('deve renderizar o título da consulta de usuários', async () => {
+  it('deve renderizar o título da manutenção de usuários', async () => {
     const fixture = TestBed.createComponent(App);
 
     await fixture.whenStable();
@@ -23,6 +23,6 @@ describe('App', () => {
 
     expect(
       compiled.querySelector('h1')?.textContent
-    ).toContain('Consulta de Usuários');
+    ).toContain('Manutenção de Usuários');
   });
 });

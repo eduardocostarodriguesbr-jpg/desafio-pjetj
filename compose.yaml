@@ -14,12 +14,19 @@ services:
     volumes:
       - oracle-data:/opt/oracle/oradata
 
-      # Bootstrap executado automaticamente na primeira
-      # inicialização do banco.
+      # Bootstrap executado somente na primeira
+      # inicializacao do banco.
       - ./database/00-docker-init.sql:/container-entrypoint-initdb.d/00-docker-init.sql:ro
 
       # Scripts compartilhados entre Docker e Oracle local.
       - ./database:/opt/desafio/database:ro
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
 
     restart: unless-stopped
 

@@ -213,6 +213,15 @@ Com o container em execução, a V2 Plus disponibiliza:
 
 O helper utiliza `database/99-verify.sql` para facilitar a inspeção do schema, objetos, procedure, índices e dados esperados.
 
+O `compose.yaml` também configura um **healthcheck** para o Oracle. O script `verify-database.ps1` aguarda automaticamente duas etapas antes de executar a auditoria:
+
+1. o container Oracle atingir o estado `healthy`;
+2. o schema da aplicação estar disponível.
+
+Por isso, após `docker compose up -d`, o comando de verificação pode ser executado imediatamente. Não é necessário estimar manualmente o tempo de inicialização do Oracle.
+
+Em uma primeira criação do volume, a inicialização pode levar alguns minutos. Durante esse período, o script informa o progresso das tentativas e prossegue automaticamente assim que banco e schema estiverem prontos.
+
 ## 4.5 Executar os testes do backend
 
 ```powershell
@@ -618,6 +627,15 @@ cd frontend\usuarios-web
 npm test -- --watch=false
 ```
 
+A suíte da V2 Plus foi atualizada para acompanhar as funcionalidades atuais do componente, incluindo pesquisa, paginação, cadastro, edição, alteração de status, validações e tratamento de erros.
+
+No fechamento desta versão, a execução validada apresentou:
+
+```text
+Test Files  4 passed
+Tests       30 passed
+```
+
 Para saída detalhada:
 
 ```powershell
@@ -658,6 +676,8 @@ O Hibernate utiliza `validate`. A estrutura é criada pelos scripts SQL, não au
 ## Docker
 
 O Oracle foi disponibilizado via Docker para tornar a avaliação mais reproduzível e reduzir dependências da máquina local.
+
+O container possui healthcheck e o script de verificação aguarda automaticamente a disponibilidade do Oracle e do schema da aplicação. Essa decisão evita depender de uma espera manual ou de um tempo fixo de inicialização, que pode variar conforme a máquina utilizada.
 
 A alternativa com Oracle instalado localmente permanece suportada.
 
