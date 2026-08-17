@@ -1,895 +1,761 @@
-# Desafio Técnico PJeRJ - Consulta de Usuários
+# Desafio Técnico PJeRJ - Consulta e Gestão de Usuários
 
-Aplicação full stack desenvolvida como solução para o desafio técnico de
-consulta de usuários.
+Aplicação full stack desenvolvida como solução para o desafio técnico de consulta de usuários.
 
-A solução é composta por uma API REST desenvolvida com **Java e Spring
-Boot**, um frontend desenvolvido com **Angular** e persistência em
-**Oracle AI Database Free**.
+A solução utiliza **Java 21 + Spring Boot** no backend, **Angular** no frontend e **Oracle AI Database Free** para persistência.
 
-Além dos requisitos funcionais principais, foram implementadas melhorias
-de arquitetura como carregamento dinâmico dos tipos de usuário, cache
-para dados de domínio, autenticação HTTP Basic, documentação da API com
-Swagger/OpenAPI, integração com procedure Oracle utilizando
-`SYS_REFCURSOR` e testes automatizados.
+Além da implementação original do desafio, o projeto contém uma evolução opcional denominada **V2 Plus**, criada após a conclusão do MVP para demonstrar possíveis extensões da solução sem alterar a proposta original.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Visão geral
 
-A aplicação permite cadastrar e consultar usuários, incluindo consulta
-por origem/tipo.
+O projeto foi desenvolvido em duas etapas.
 
-O frontend obtém dinamicamente da API os tipos de usuário disponíveis e
-utiliza a origem selecionada para realizar a consulta.
+### MVP
 
-Fluxo simplificado:
+A versão inicial atende ao escopo principal do desafio, incluindo:
 
-``` text
-Angular
-   |
-   | HTTP / Basic Authentication
-   v
-Spring Boot REST API
-   |
-   +---- Consulta de tipos de usuário
-   |          |
-   |          +---- Cache
-   |                   |
-   |                   +---- Oracle
-   |
-   +---- Consulta de usuários por origem
-              |
-              +---- Service
-                     |
-                     +---- Repository customizado
-                            |
-                            +---- Procedure Oracle
-                                   |
-                                   +---- SYS_REFCURSOR
-```
+- cadastro de usuários;
+- consulta de usuário por ID;
+- consulta de usuários por origem;
+- procedure Oracle com `SYS_REFCURSOR`;
+- carregamento dinâmico dos tipos de usuário;
+- cache dos tipos de usuário;
+- autenticação HTTP Basic;
+- Swagger/OpenAPI;
+- frontend Angular;
+- testes automatizados.
 
-------------------------------------------------------------------------
+### V2 Plus
+
+Após a conclusão do MVP, a solução foi evoluída com funcionalidades adicionais:
+
+- edição de usuários;
+- ativação e inativação;
+- pesquisa com múltiplos filtros;
+- paginação e ordenação;
+- validações de entrada ampliadas;
+- tratamento específico das mensagens de validação;
+- unicidade de e-mail e matrícula;
+- proteção de unicidade também no Oracle;
+- Oracle executável via Docker;
+- bootstrap reproduzível do banco;
+- script de verificação do schema;
+- ampliação da suíte de testes.
+
+A V2 Plus representa uma evolução opcional do desafio, não uma alteração do escopo originalmente solicitado.
+
+---
 
 ## 2. Tecnologias utilizadas
 
 ### Backend
 
--   Java 21
--   Spring Boot
--   Spring Web MVC
--   Spring Data JPA
--   Spring Security
--   Spring Cache
--   Hibernate
--   Maven / Maven Wrapper
--   Oracle JDBC (`ojdbc11`)
--   Swagger / OpenAPI
--   JUnit
--   Mockito
+- Java 21
+- Spring Boot
+- Spring Web MVC
+- Spring Data JPA
+- Spring Security
+- Spring Cache
+- Hibernate
+- Jakarta Bean Validation
+- Maven / Maven Wrapper
+- Oracle JDBC (`ojdbc11`)
+- Swagger / OpenAPI
+- JUnit
+- Mockito
 
 ### Banco de dados
 
--   Oracle AI Database Free
--   Pluggable Database (PDB): `FREEPDB1`
--   Procedure PL/SQL com retorno via `SYS_REFCURSOR`
+- Oracle AI Database Free
+- Oracle Free via Docker
+- PDB `FREEPDB1`
+- SQL / PL/SQL
+- Procedure com `SYS_REFCURSOR`
 
 ### Frontend
 
--   Angular
--   TypeScript
--   HttpClient
--   RxJS
--   Angular HTTP Interceptor
--   Vitest
--   HTML
--   CSS
+- Angular
+- TypeScript
+- HttpClient
+- RxJS
+- Angular HTTP Interceptor
+- HTML / CSS
+- Vitest
 
-------------------------------------------------------------------------
+### Infraestrutura local
+
+- Docker / Docker Compose
+- PowerShell
+
+---
 
 ## 3. Estrutura do projeto
 
-``` text
+```text
 desafio-pjetj/
-│
-├── backend/
-│   └── usuarios-api/
-│       ├── src/
-│       ├── pom.xml
-│       └── mvnw.cmd
-│
-├── database/
-│   ├── 01-init.sql
-│   ├── 02-procedure.sql
-│   └── 03-sample-data.sql
-│
-├── frontend/
-│   └── usuarios-web/
-│       ├── src/
-│       ├── package.json
-│       └── angular.json
-│
-└── README.md
+|
++-- backend/
+|   +-- usuarios-api/
+|       +-- src/
+|       +-- pom.xml
+|       +-- mvnw
+|       +-- mvnw.cmd
+|
++-- database/
+|   +-- 00-docker-init.sql
+|   +-- 01-init.sql
+|   +-- 02-procedure.sql
+|   +-- 03-sample-data.sql
+|   +-- 99-verify.sql
+|
++-- frontend/
+|   +-- usuarios-web/
+|       +-- src/
+|       +-- package.json
+|       +-- angular.json
+|
++-- scripts/
+|   +-- verify-database.ps1
+|
++-- compose.yaml
++-- README.md
 ```
 
-A separação entre banco, backend e frontend permite que cada parte seja
-configurada, executada e testada de forma independente.
+---
 
-------------------------------------------------------------------------
+# 4. Execução rápida com Docker
 
-## 4. Funcionalidades
+**Este é o caminho recomendado para avaliação da V2 Plus.**
 
-A solução disponibiliza:
+Ele evita a necessidade de instalar e configurar manualmente o Oracle na máquina do avaliador.
 
--   cadastro de usuários;
--   consulta de usuário por ID;
--   consulta de usuários por origem através de procedure Oracle;
--   carregamento dinâmico dos tipos de usuário;
--   exibição dos usuários encontrados em tabela;
--   tratamento de consulta sem resultados;
--   tratamento de erros de comunicação com a API;
--   autenticação HTTP Basic;
--   documentação interativa da API;
--   cache dos tipos de usuário;
--   testes automatizados no backend;
--   testes automatizados no frontend.
+## 4.1 Pré-requisitos
 
-------------------------------------------------------------------------
+- Java 21
+- Node.js e npm
+- Docker Desktop
 
-## 5. Pré-requisitos
+O Maven Wrapper já está incluído no backend, portanto não é necessário instalar Maven globalmente.
 
-Para executar o projeto localmente são necessários:
+## 4.2 Subir o Oracle
 
--   Java 21;
--   Oracle AI Database Free;
--   Node.js;
--   npm.
+Na raiz do projeto:
 
-O Maven Wrapper está incluído no backend, portanto não é necessário
-possuir uma instalação global do Maven.
-
-Para administração do Oracle pode ser utilizado o SQL\*Plus
-disponibilizado com a instalação do banco.
-
-------------------------------------------------------------------------
-
-## 6. Configuração do Oracle
-
-A aplicação foi validada utilizando o Oracle AI Database Free e a PDB:
-
-``` text
-FREEPDB1
+```powershell
+docker compose up -d
 ```
 
-Para o ambiente local utilizado durante o desenvolvimento foi criado um
-usuário/schema específico para a aplicação:
+O `compose.yaml` utiliza a imagem:
 
-``` text
-USUARIOS_APP
+```text
+gvenzl/oracle-free:latest
 ```
 
-O avaliador pode utilizar o mesmo nome ou adaptar a configuração
-conforme seu ambiente.
+e cria o container:
 
-### 6.1 Criando o usuário da aplicação
-
-Conecte-se ao Oracle com privilégios administrativos e acesse a PDB
-`FREEPDB1`.
-
-Exemplo:
-
-``` sql
-ALTER SESSION SET CONTAINER = FREEPDB1;
+```text
+desafio-pjetj-oracle
 ```
 
-Crie o usuário definindo uma senha de sua preferência:
+Configuração padrão:
 
-``` sql
-CREATE USER USUARIOS_APP
-IDENTIFIED BY "SUA_SENHA";
-```
-
-Conceda os privilégios necessários para execução local do desafio:
-
-``` sql
-GRANT CREATE SESSION TO USUARIOS_APP;
-GRANT CREATE TABLE TO USUARIOS_APP;
-GRANT CREATE PROCEDURE TO USUARIOS_APP;
-GRANT CREATE SEQUENCE TO USUARIOS_APP;
-GRANT UNLIMITED TABLESPACE TO USUARIOS_APP;
-```
-
-> A senha acima é apenas um placeholder. Utilize uma senha definida no
-> seu ambiente e não a versione no repositório.
-
-### 6.2 Testando a conexão
-
-Exemplo com SQL\*Plus:
-
-``` powershell
-sqlplus USUARIOS_APP@localhost:1521/FREEPDB1
-```
-
-A conexão utiliza:
-
-``` text
+```text
 Host: localhost
-Porta: 1521
+Porta no host: 1522
+Porta no container: 1521
 Service Name: FREEPDB1
-Usuário: USUARIOS_APP
+Usuário da aplicação: desafio
+Senha local: desafio123
 ```
 
-------------------------------------------------------------------------
+O fluxo é:
 
-## 7. Inicialização do banco
-
-Com o usuário `USUARIOS_APP` conectado à `FREEPDB1`, execute os scripts
-existentes na pasta `database`.
-
-### 7.1 Estrutura e dados de domínio
-
-``` sql
-@C:\caminho\para\desafio-pjetj\database\01-init.sql
+```text
+Backend no Windows
+       |
+       v
+localhost:1522
+       |
+       v
+Docker
+       |
+       v
+Oracle:1521 / FREEPDB1
 ```
 
-Esse script cria as tabelas utilizadas pela aplicação e os tipos de
-usuário da tabela de domínio.
+As credenciais acima existem apenas para o ambiente local reproduzível do desafio.
 
-### 7.2 Procedure de consulta
+## 4.3 Bootstrap do banco
 
-``` sql
-@C:\caminho\para\desafio-pjetj\database\02-procedure.sql
+O ambiente Docker utiliza `database/00-docker-init.sql` para preparar o schema da aplicação.
+
+A estrutura funcional permanece organizada nos scripts:
+
+```text
+01-init.sql
+02-procedure.sql
+03-sample-data.sql
 ```
 
-A procedure `buscar_usuarios_por_origem` recebe a origem como parâmetro
-de entrada e retorna o conjunto de usuários através de um
-`SYS_REFCURSOR`.
+Eles criam a estrutura, dados de domínio, índices de unicidade, procedure e massa de exemplo.
 
-### 7.3 Massa de dados
+O volume Docker `oracle-data` preserva os dados entre reinicializações.
 
-``` sql
-@C:\caminho\para\desafio-pjetj\database\03-sample-data.sql
+## 4.4 Verificar o banco
+
+Com o container em execução, a V2 Plus disponibiliza:
+
+```powershell
+.\scripts\verify-database.ps1
 ```
 
-Esse script adiciona dados de exemplo para facilitar a avaliação da
-solução.
+O helper utiliza `database/99-verify.sql` para facilitar a inspeção do schema, objetos, procedure, índices e dados esperados.
 
-### 7.4 Validação
+## 4.5 Executar os testes do backend
 
-As tabelas podem ser verificadas com:
-
-``` sql
-SELECT table_name
-FROM user_tables
-ORDER BY table_name;
-```
-
-A procedure pode ser verificada com:
-
-``` sql
-SELECT object_name, object_type, status
-FROM user_objects
-WHERE object_name = 'BUSCAR_USUARIOS_POR_ORIGEM';
-```
-
-O status esperado é:
-
-``` text
-VALID
-```
-
-------------------------------------------------------------------------
-
-## 8. Configuração do backend
-
-O arquivo:
-
-``` text
-backend/usuarios-api/src/main/resources/application.properties
-```
-
-utiliza variáveis de ambiente para as credenciais do banco.
-
-A conexão Oracle utiliza o padrão JDBC:
-
-``` text
-jdbc:oracle:thin:@//localhost:1521/FREEPDB1
-```
-
-As credenciais são fornecidas externamente:
-
-``` properties
-spring.datasource.username=${DB_USER}
-spring.datasource.password=${DB_PASSWORD}
-```
-
-No PowerShell:
-
-``` powershell
-$env:DB_USER="USUARIOS_APP"
-$env:DB_PASSWORD="senha_definida_no_seu_oracle"
-```
-
-A senha real do Oracle não deve ser versionada.
-
-### Credenciais da API
-
-A autenticação HTTP Basic também permite sobrescrever as credenciais por
-variáveis de ambiente:
-
-``` properties
-app.security.user=${API_USER:admin}
-app.security.password=${API_PASSWORD:admin123}
-```
-
-Opcionalmente:
-
-``` powershell
-$env:API_USER="admin"
-$env:API_PASSWORD="admin123"
-```
-
-Os valores padrão da API existem apenas para simplificar a execução
-local e a avaliação do desafio.
-
-------------------------------------------------------------------------
-
-## 9. Executando o backend
-
-Abra um terminal:
-
-``` powershell
+```powershell
 cd backend\usuarios-api
+.\mvnw.cmd clean test
 ```
 
-Configure as credenciais do Oracle:
+Todos os testes devem finalizar sem falhas.
 
-``` powershell
-$env:DB_USER="USUARIOS_APP"
-$env:DB_PASSWORD="senha_definida_no_seu_oracle"
-```
+## 4.6 Executar o backend
 
-Opcionalmente, sobrescreva as credenciais da API:
-
-``` powershell
-$env:API_USER="admin"
-$env:API_PASSWORD="admin123"
-```
-
-Execute:
-
-``` powershell
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Com a inicialização concluída, a API estará disponível em:
+API:
 
-``` text
-http://localhost:8080
-```
-
-A aplicação utiliza validação do schema pelo Hibernate, permitindo
-identificar incompatibilidades entre o modelo JPA e a estrutura
-existente no Oracle durante a inicialização.
-
-------------------------------------------------------------------------
-
-## 10. Swagger / OpenAPI
-
-Com o backend em execução, a documentação interativa da API pode ser
-acessada em:
-
-``` text
-http://localhost:8080/swagger-ui/index.html
-```
-
-O Swagger apresenta:
-
--   descrição dos endpoints;
--   finalidade de cada operação;
--   parâmetros e exemplos;
--   códigos de resposta;
--   modelos de request e response.
-
-Os endpoints da documentação Swagger/OpenAPI foram liberados da
-autenticação para facilitar a avaliação.
-
-Os endpoints funcionais da aplicação permanecem protegidos por HTTP
-Basic.
-
-------------------------------------------------------------------------
-
-## 11. Autenticação
-
-Os endpoints funcionais são protegidos utilizando **HTTP Basic
-Authentication**.
-
-Credenciais padrão para execução local:
-
-``` text
-Usuário: admin
-Senha: admin123
-```
-
-Esses valores podem ser sobrescritos utilizando:
-
-``` powershell
-$env:API_USER="outro_usuario"
-$env:API_PASSWORD="outra_senha"
-```
-
-### Consideração de segurança
-
-A autenticação Basic foi utilizada como solução simples e compatível com
-o escopo do desafio.
-
-O frontend é uma SPA executada no navegador. Portanto, qualquer
-credencial incluída no bundle do frontend pode ser inspecionada pelo
-cliente e não deve ser considerada um segredo.
-
-Em produção, a estratégia deveria ser substituída por autenticação
-apropriada, como tokens e/ou integração com um provedor de identidade.
-
-------------------------------------------------------------------------
-
-## 12. CORS
-
-O backend permite chamadas originadas pelo frontend local:
-
-``` text
-http://localhost:4200
-```
-
-A configuração permite os métodos necessários e o envio do header:
-
-``` text
-Authorization
-```
-
-utilizado pela autenticação HTTP Basic.
-
-------------------------------------------------------------------------
-
-## 13. Consulta por procedure Oracle
-
-A consulta de usuários por origem é realizada por uma procedure PL/SQL.
-
-Fluxo:
-
-``` text
-GET /api/usuarios?origem=E
-          |
-          v
-UsuarioController
-          |
-          v
-UsuarioService
-          |
-          v
-UsuarioRepository customizado
-          |
-          v
-buscar_usuarios_por_origem
-          |
-          +---- p_origem IN
-          |
-          +---- p_resultado OUT SYS_REFCURSOR
-                         |
-                         v
-                  UsuarioResponse
-```
-
-No backend, a integração utiliza `StoredProcedureQuery`, registrando
-explicitamente o parâmetro de entrada e o `REF_CURSOR` de saída.
-
-Essa abordagem deixa explícito o contrato entre Java e PL/SQL e permite
-que a procedure retorne zero, um ou vários usuários.
-
-------------------------------------------------------------------------
-
-## 14. Tipos de usuário dinâmicos
-
-Os tipos de usuário não permanecem hardcoded no Angular.
-
-O frontend consulta:
-
-``` text
-GET /api/tipos-usuario
-```
-
-Fluxo:
-
-``` text
-Angular
-   |
-   v
-TipoUsuarioController
-   |
-   v
-TipoUsuarioService
-   |
-   v
-TipoUsuarioRepository
-   |
-   v
-Oracle
-```
-
-O resultado é utilizado para montar dinamicamente o combo **Tipo de
-usuário**.
-
-Dessa forma, alterações na tabela de domínio podem ser refletidas pela
-aplicação sem necessidade de manter uma lista duplicada no frontend.
-
-------------------------------------------------------------------------
-
-## 15. Cache dos tipos de usuário
-
-Os tipos de usuário representam dados de domínio com baixa frequência de
-alteração.
-
-Para evitar consultas repetitivas ao Oracle a cada carregamento da tela,
-foi adicionada uma camada de cache no serviço responsável por esses
-dados.
-
-Fluxo:
-
-``` text
-Primeira chamada
-Angular
-   |
-   v
-API
-   |
-   v
-Cache MISS
-   |
-   v
-Oracle
-   |
-   v
-Cache
-
-Chamadas seguintes
-Angular
-   |
-   v
-API
-   |
-   v
-Cache HIT
-   |
-   X
-Oracle não é consultado novamente
-```
-
-A habilitação do cache foi isolada em `CacheConfig`, evitando acoplar
-essa responsabilidade diretamente à classe principal da aplicação.
-
-Essa decisão também facilita testes e manutenção.
-
-------------------------------------------------------------------------
-
-## 16. Interceptor HTTP
-
-O frontend utiliza um interceptor para centralizar o envio da
-autenticação.
-
-Em vez de cada service montar manualmente:
-
-``` text
-Authorization: Basic ...
-```
-
-o interceptor adiciona a autenticação às requisições destinadas à API.
-
-Isso reduz duplicação e mantém os services focados em comunicação e
-regra da aplicação.
-
-------------------------------------------------------------------------
-
-## 17. Executando o frontend
-
-Em outro terminal:
-
-``` powershell
-cd frontend\usuarios-web
-```
-
-Instale as dependências:
-
-``` powershell
-npm install
-```
-
-Execute:
-
-``` powershell
-npm start
-```
-
-A aplicação ficará disponível em:
-
-``` text
-http://localhost:4200
-```
-
-O backend deve estar em execução para que as consultas funcionem.
-
-------------------------------------------------------------------------
-
-## 18. Utilizando a aplicação
-
-Com backend e frontend executando:
-
-1.  acesse `http://localhost:4200`;
-2.  aguarde o carregamento dos tipos de usuário;
-3.  selecione um tipo;
-4.  clique em **Buscar**;
-5.  a aplicação enviará a origem selecionada para a API;
-6.  o backend executará a consulta correspondente;
-7.  os usuários encontrados serão apresentados na tabela.
-
-Caso não existam usuários para a origem selecionada, a interface informa
-que nenhum usuário foi encontrado.
-
-Caso ocorra erro na comunicação com a API, uma mensagem apropriada é
-apresentada ao usuário.
-
-------------------------------------------------------------------------
-
-## 19. Testes do backend
-
-Para executar todos os testes:
-
-``` powershell
-cd backend\usuarios-api
-.\mvnw.cmd test
-```
-
-Os testes cobrem comportamentos da camada de negócio e decisões
-relevantes da solução.
-
-### Teste de cache
-
-Existe um teste específico para validar o cache dos tipos de usuário.
-
-Exemplo:
-
-``` powershell
-.\mvnw.cmd "-Dtest=TipoUsuarioServiceCacheTest" test
-```
-
-O teste comprova que múltiplas chamadas ao serviço não provocam
-múltiplas consultas ao repository quando o resultado já está armazenado
-em cache.
-
-------------------------------------------------------------------------
-
-## 20. Testes do frontend
-
-Para executar os testes:
-
-``` powershell
-cd frontend\usuarios-web
-npm test -- --watch=false
-```
-
-Para visualizar os nomes dos cenários:
-
-``` powershell
-npm test -- --watch=false --reporters=verbose
-```
-
-Entre os comportamentos testados estão:
-
--   criação da aplicação;
--   renderização da tela;
--   consulta de usuários;
--   carregamento dos tipos de usuário;
--   renderização dos resultados;
--   comportamento sem usuários;
--   tratamento de erro na consulta;
--   tratamento de erro no carregamento dos tipos;
--   inclusão da autenticação pelo interceptor.
-
-------------------------------------------------------------------------
-
-## 21. Decisões técnicas
-
-### Separação em camadas
-
-O backend separa responsabilidades entre controller, service e
-repository.
-
-``` text
-Controller
-   ↓
-Service
-   ↓
-Repository
-   ↓
-Oracle
-```
-
-### DTOs
-
-A API utiliza DTOs próprios para entrada e saída, evitando expor
-diretamente as entidades JPA e reduzindo o acoplamento entre
-persistência e contrato HTTP.
-
-### Procedure Oracle
-
-A busca por origem utiliza uma procedure PL/SQL com `SYS_REFCURSOR`,
-mantendo explícito o contrato de entrada e o conjunto de resultados
-retornado ao backend.
-
-### Tipos de usuário vindos do backend
-
-Os valores do combo não ficam hardcoded no Angular.
-
-A tabela de domínio é a fonte dos tipos disponíveis, reduzindo
-duplicação de regra entre banco, backend e frontend.
-
-### Cache
-
-Dados de domínio pouco mutáveis são bons candidatos a cache.
-
-A implementação evita acessos repetitivos ao banco para informações que
-raramente mudam.
-
-### Interceptor
-
-A responsabilidade pela autenticação das chamadas HTTP foi centralizada
-no frontend, evitando repetição nos services Angular.
-
-### Variáveis de ambiente
-
-As credenciais do banco não são armazenadas diretamente no código-fonte.
-
-A configuração permite que valores dependentes do ambiente sejam
-fornecidos externamente.
-
-### Validação do schema
-
-O Hibernate valida a compatibilidade entre as entidades e o schema
-existente, sem depender da criação automática das tabelas pela
-aplicação.
-
-------------------------------------------------------------------------
-
-## 22. Limitações e possíveis evoluções
-
-A solução foi construída para o escopo de um desafio técnico.
-
-Possíveis evoluções para um ambiente produtivo:
-
--   substituir HTTP Basic por autenticação baseada em token ou provedor
-    de identidade;
--   remover credenciais da aplicação frontend;
--   utilizar cache distribuído, como Redis, em cenários com múltiplas
-    instâncias;
--   definir política de expiração/invalidação do cache;
--   adicionar paginação para consultas com grande volume de usuários;
--   avaliar índices e planos de execução conforme o crescimento do
-    volume de dados;
--   ampliar cobertura de testes;
--   adicionar testes end-to-end;
--   adicionar observabilidade e métricas;
--   containerizar aplicação e banco;
--   configurar pipeline de CI/CD;
--   externalizar segredos em solução apropriada de gerenciamento de
-    credenciais.
-
-------------------------------------------------------------------------
-
-## 23. Execução rápida
-
-### 1. Banco
-
-Garanta que o Oracle esteja disponível e que o usuário da aplicação
-tenha sido criado na `FREEPDB1`.
-
-Conecte:
-
-``` powershell
-sqlplus USUARIOS_APP@localhost:1521/FREEPDB1
-```
-
-Execute:
-
-``` sql
-@C:\caminho\para\desafio-pjetj\database\01-init.sql
-@C:\caminho\para\desafio-pjetj\database\02-procedure.sql
-@C:\caminho\para\desafio-pjetj\database\03-sample-data.sql
-```
-
-### 2. Backend
-
-``` powershell
-cd backend\usuarios-api
-
-$env:DB_USER="USUARIOS_APP"
-$env:DB_PASSWORD="senha_definida_no_seu_oracle"
-
-.\mvnw.cmd spring-boot:run
-```
-
-Backend:
-
-``` text
+```text
 http://localhost:8080
 ```
 
 Swagger:
 
-``` text
+```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
-### 3. Frontend
+## 4.7 Executar o frontend
 
-``` powershell
+Em outro terminal, a partir da raiz:
+
+```powershell
 cd frontend\usuarios-web
-
 npm install
 npm start
 ```
 
 Frontend:
 
-``` text
+```text
 http://localhost:4200
 ```
 
-------------------------------------------------------------------------
+Credenciais HTTP Basic locais:
 
-## 24. Validação antes da entrega
-
-Backend:
-
-``` powershell
-cd backend\usuarios-api
-.\mvnw.cmd test
+```text
+Usuário: admin
+Senha: admin123
 ```
 
-Frontend:
+---
 
-``` powershell
+# 5. Oracle local como alternativa
+
+A solução também foi validada com uma instalação local do Oracle AI Database Free.
+
+Nesse cenário, a porta normalmente utilizada é `1521`, em vez da porta `1522` exposta pelo Docker.
+
+## 5.1 Criar um schema limpo
+
+Exemplo:
+
+```powershell
+sqlplus / as sysdba
+```
+
+No SQL*Plus:
+
+```sql
+ALTER SESSION SET CONTAINER = FREEPDB1;
+
+CREATE USER desafio_v2 IDENTIFIED BY desafio123;
+
+GRANT CONNECT, RESOURCE TO desafio_v2;
+
+ALTER USER desafio_v2
+QUOTA UNLIMITED ON USERS;
+```
+
+Os nomes e credenciais podem ser adaptados ao ambiente do avaliador.
+
+## 5.2 Executar os scripts
+
+A partir da raiz do projeto:
+
+```powershell
+sqlplus desafio_v2/desafio123@localhost:1521/FREEPDB1
+```
+
+No SQL*Plus:
+
+```sql
+@database/01-init.sql
+@database/02-procedure.sql
+@database/03-sample-data.sql
+@database/99-verify.sql
+```
+
+O `00-docker-init.sql` não é necessário nessa opção, pois é específico da preparação do container.
+
+---
+
+# 6. Configuração do backend
+
+O arquivo:
+
+```text
+backend/usuarios-api/src/main/resources/application.properties
+```
+
+possui defaults voltados ao ambiente Docker:
+
+```properties
+spring.datasource.url=${DB_URL:jdbc:oracle:thin:@//localhost:1522/FREEPDB1}
+spring.datasource.username=${DB_USER:desafio}
+spring.datasource.password=${DB_PASSWORD:desafio123}
+```
+
+Por isso, ao utilizar a opção Docker recomendada, não é necessário configurar manualmente variáveis de ambiente.
+
+Para utilizar outro Oracle:
+
+```powershell
+$env:DB_URL="jdbc:oracle:thin:@//localhost:1521/FREEPDB1"
+$env:DB_USER="desafio_v2"
+$env:DB_PASSWORD="desafio123"
+```
+
+As variáveis de ambiente sobrescrevem os defaults.
+
+As credenciais default são exclusivamente de desenvolvimento/demonstração e não representam uma estratégia de gerenciamento de segredos para produção.
+
+---
+
+## 6.1 Validação do schema
+
+O projeto utiliza:
+
+```properties
+spring.jpa.hibernate.ddl-auto=validate
+```
+
+O Hibernate não cria as tabelas.
+
+Na inicialização, ele valida a compatibilidade das entidades JPA com o schema existente. A estrutura do banco permanece explicitamente controlada pelos scripts SQL.
+
+---
+
+# 7. Funcionalidades da V2 Plus
+
+A evolução disponibiliza:
+
+- cadastro;
+- consulta individual;
+- consulta por origem;
+- pesquisa geral;
+- filtros combináveis;
+- paginação;
+- ordenação;
+- edição;
+- ativação e inativação;
+- carregamento dinâmico dos tipos de usuário;
+- mensagens de validação por campo;
+- tratamento de erros de negócio.
+
+---
+
+# 8. Validações
+
+## Nome
+
+- obrigatório;
+- não pode conter apenas espaços;
+- máximo de 150 caracteres.
+
+## Matrícula
+
+- opcional;
+- máximo de 30 caracteres;
+- quando informada, deve ser única.
+
+## Data de nascimento
+
+- obrigatória;
+- deve ser anterior à data atual.
+
+Datas atuais ou futuras são rejeitadas.
+
+## E-mail
+
+- obrigatório;
+- deve possuir formato válido;
+- máximo de 150 caracteres;
+- deve ser único sem diferenciação entre maiúsculas e minúsculas.
+
+## Tipo de usuário
+
+- obrigatório;
+- código com exatamente um caractere;
+- o código deve existir na tabela de domínio.
+
+---
+
+# 9. Integridade de e-mail e matrícula
+
+A unicidade é protegida tanto na aplicação quanto no Oracle.
+
+No banco:
+
+```sql
+CREATE UNIQUE INDEX uk_usuario_email_lower
+    ON usuario (LOWER(email));
+
+CREATE UNIQUE INDEX uk_usuario_matricula
+    ON usuario (matricula);
+```
+
+O índice baseado em `LOWER(email)` impede duplicidade de e-mail com diferenças apenas de maiúsculas/minúsculas.
+
+Na edição, o próprio registro é desconsiderado pela validação do service, permitindo manter seu e-mail e sua matrícula atuais.
+
+---
+
+# 10. Pesquisa, filtros, paginação e ordenação
+
+A pesquisa permite combinar critérios como:
+
+```text
+Nome
+Matrícula
+E-mail
+Tipo/origem
+Status
+```
+
+A implementação utiliza Spring Data JPA Specifications para compor dinamicamente os filtros aplicáveis.
+
+A consulta também suporta paginação e ordenação, evitando a necessidade de carregar todos os registros em memória.
+
+---
+
+# 11. Ativação e inativação
+
+A aplicação utiliza status lógico para preservar os registros.
+
+Um usuário pode estar:
+
+```text
+Ativo
+Inativo
+```
+
+A alteração de status não remove fisicamente o usuário do banco.
+
+---
+
+# 12. Consulta por procedure Oracle
+
+A consulta específica por origem continua disponível através da procedure PL/SQL com `SYS_REFCURSOR`.
+
+Fluxo:
+
+```text
+UsuarioController
+       |
+       v
+UsuarioService
+       |
+       v
+Repository customizado
+       |
+       v
+buscar_usuarios_por_origem
+       |
+       +-- p_origem IN
+       |
+       +-- p_resultado OUT SYS_REFCURSOR
+```
+
+No backend, a integração utiliza `StoredProcedureQuery`.
+
+---
+
+# 13. Tipos de usuário dinâmicos e cache
+
+Os tipos de usuário não ficam hardcoded no Angular.
+
+O frontend consulta:
+
+```text
+GET /api/tipos-usuario
+```
+
+A tabela de domínio no Oracle é a fonte dos valores disponíveis.
+
+Como esses dados possuem baixa frequência de alteração, o serviço utiliza cache para evitar consultas repetitivas ao banco.
+
+---
+
+# 14. Swagger / OpenAPI
+
+Com o backend rodando:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+A documentação permite consultar endpoints, parâmetros, modelos, requests, responses e códigos HTTP.
+
+A documentação Swagger/OpenAPI é liberada da autenticação para facilitar a avaliação.
+
+Os endpoints funcionais permanecem protegidos.
+
+---
+
+# 15. Segurança
+
+A API utiliza HTTP Basic Authentication.
+
+Defaults locais:
+
+```text
+Usuário: admin
+Senha: admin123
+```
+
+Podem ser sobrescritos:
+
+```powershell
+$env:API_USER="outro_usuario"
+$env:API_PASSWORD="outra_senha"
+```
+
+HTTP Basic foi utilizado por simplicidade e compatibilidade com o escopo do desafio.
+
+Em produção, seria recomendável substituir essa abordagem por autenticação baseada em token e/ou provedor de identidade e utilizar gerenciamento apropriado de segredos.
+
+---
+
+# 16. CORS e interceptor HTTP
+
+O backend permite chamadas do frontend local em:
+
+```text
+http://localhost:4200
+```
+
+O Angular utiliza um interceptor para centralizar o envio do header de autenticação HTTP Basic, evitando duplicação nos services.
+
+---
+
+# 17. Testes automatizados do backend
+
+Execute:
+
+```powershell
+cd backend\usuarios-api
+.\mvnw.cmd clean test
+```
+
+## UsuarioServiceTest
+
+A suíte cobre cenários de negócio como:
+
+- cadastro válido;
+- origem inválida;
+- e-mail duplicado;
+- matrícula duplicada;
+- matrícula opcional;
+- busca por ID;
+- usuário inexistente;
+- atualização;
+- manutenção do próprio e-mail;
+- manutenção da própria matrícula;
+- tentativa de utilizar e-mail de outro usuário;
+- tentativa de utilizar matrícula de outro usuário;
+- ativação;
+- inativação;
+- pesquisa paginada;
+- busca por origem.
+
+## UsuarioRequestValidationTest
+
+Valida o contrato de entrada, incluindo:
+
+- obrigatoriedade;
+- limites de tamanho;
+- formato do e-mail;
+- data de nascimento atual/futura;
+- matrícula opcional;
+- tamanho da origem.
+
+## TipoUsuarioServiceCacheTest
+
+Comprova que chamadas repetidas ao serviço não geram consultas repetitivas ao repository quando o resultado já está armazenado em cache.
+
+---
+
+# 18. Testes do frontend
+
+```powershell
 cd frontend\usuarios-web
+npm test -- --watch=false
+```
+
+Para saída detalhada:
+
+```powershell
 npm test -- --watch=false --reporters=verbose
 ```
 
-Os dois conjuntos de testes devem finalizar sem falhas antes da entrega.
+---
 
-Também é recomendado validar pelo Swagger:
+# 19. Decisões técnicas
 
--   cadastro de usuário;
--   consulta por ID;
--   consulta por origem;
--   listagem dos tipos de usuário.
+## Separação em camadas
 
-------------------------------------------------------------------------
+```text
+Controller
+    |
+    v
+Service
+    |
+    v
+Repository
+    |
+    v
+Oracle
+```
 
-## Considerações finais
+## DTOs
 
-A solução buscou atender ao requisito funcional mantendo
-responsabilidades bem separadas e uma estrutura simples de compreender,
-executar e avaliar.
+A API utiliza DTOs próprios para entrada e saída, evitando expor diretamente entidades JPA.
 
-Além das funcionalidades principais, foram incorporadas decisões
-voltadas à manutenção e evolução da aplicação:
+## Specifications
 
--   persistência em Oracle;
--   procedure PL/SQL com `SYS_REFCURSOR`;
--   carregamento dinâmico de dados de domínio;
--   cache para informações pouco mutáveis;
--   centralização da autenticação HTTP;
--   externalização de configurações;
--   documentação da API;
--   tratamento dos estados da interface;
--   testes automatizados.
+Os filtros opcionais são montados dinamicamente com Spring Data JPA Specifications, evitando uma proliferação de métodos específicos para cada combinação de pesquisa.
 
-O objetivo foi manter a implementação compatível com o tamanho do
-desafio, evitando complexidade desnecessária e deixando claros os
-caminhos de evolução para um cenário de produção.
+## Validação do schema
+
+O Hibernate utiliza `validate`. A estrutura é criada pelos scripts SQL, não automaticamente pelo ORM.
+
+## Docker
+
+O Oracle foi disponibilizado via Docker para tornar a avaliação mais reproduzível e reduzir dependências da máquina local.
+
+A alternativa com Oracle instalado localmente permanece suportada.
+
+---
+
+# 20. Limitações e possíveis evoluções
+
+Para um cenário produtivo, poderiam ser avaliados:
+
+- autenticação baseada em token ou provedor de identidade;
+- gerenciamento externo de segredos;
+- cache distribuído;
+- política de expiração/invalidação do cache;
+- testes de integração com Oracle;
+- testes end-to-end;
+- observabilidade e métricas;
+- containerização também do backend e frontend;
+- pipeline de CI/CD;
+- migrations versionadas com Flyway ou Liquibase;
+- avaliação de índices e planos de execução com maior volume de dados.
+
+Esses itens não foram adicionados para evitar complexidade desnecessária ao contexto do desafio.
+
+---
+
+# 21. Checklist rápido de avaliação
+
+## Banco
+
+```powershell
+docker compose up -d
+.\scripts\verify-database.ps1
+```
+
+## Backend
+
+```powershell
+cd backend\usuarios-api
+.\mvnw.cmd clean test
+.\mvnw.cmd spring-boot:run
+```
+
+## Frontend
+
+```powershell
+cd frontend\usuarios-web
+npm install
+npm test -- --watch=false
+npm start
+```
+
+## Acessos
+
+```text
+Frontend
+http://localhost:4200
+
+Backend
+http://localhost:8080
+
+Swagger
+http://localhost:8080/swagger-ui/index.html
+```
+
+## Validação funcional sugerida
+
+- listagem;
+- paginação;
+- ordenação;
+- filtros;
+- cadastro;
+- edição;
+- e-mail duplicado;
+- matrícula duplicada;
+- data de nascimento atual/futura;
+- ativação/inativação;
+- consulta por origem;
+- carregamento dos tipos de usuário.
+
+---
+
+# Considerações finais
+
+O MVP foi desenvolvido para atender ao escopo funcional do desafio mantendo uma arquitetura simples, executável e fácil de avaliar.
+
+Após sua conclusão, a **V2 Plus** foi desenvolvida como evolução opcional, explorando maior robustez funcional e operacional.
+
+Entre as principais evoluções estão:
+
+- CRUD ampliado;
+- pesquisa paginada;
+- filtros e ordenação;
+- validações;
+- proteção de unicidade;
+- ativação e inativação;
+- Oracle reproduzível via Docker;
+- suporte alternativo a Oracle local;
+- verificação do banco;
+- ampliação dos testes.
+
+O objetivo da V2 Plus é demonstrar caminhos naturais de evolução da solução sem transformar o desafio em uma arquitetura desnecessariamente complexa.
